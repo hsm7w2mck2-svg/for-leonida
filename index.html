@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новогодний тест для Леонида Борисовича</title>
+  <style>
+    :root {
+      --bg-dark: #0b241b;
+      --bg-mid: #143d2d;
+      --card-bg: rgba(12, 34, 25, 0.86);
+      --gold: #f5c96b;
+      --gold-soft: rgba(245, 201, 107, 0.35);
+      --red: #c9323b;
+      --red-hover: #e03e48;
+      --text: #f7f4ec;
+      --muted: #cfe0d7;
+      --ok: #2ea86f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(201, 50, 59, 0.25), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(245, 201, 107, 0.18), transparent 40%),
+        linear-gradient(160deg, var(--bg-dark), var(--bg-mid));
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .flake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 255, 255, 0.85);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(108vh) translateX(28px);
+      }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 600px;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--gold-soft);
+      border-radius: 24px;
+      padding: 36px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .progress-wrap {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 26px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red), var(--gold));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .screen.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold-soft);
+      border-radius: 999px;
+      padding: 5px 12px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(26px, 5vw, 34px);
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: clamp(21px, 4vw, 27px);
+      line-height: 1.28;
+      margin-bottom: 22px;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 24px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--red), #9e1f28);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(201, 50, 59, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--red-hover), var(--red));
+      transform: translateY(-2px);
+    }
+
+    .arena {
+      position: relative;
+      min-height: 190px;
+      border: 1px dashed rgba(245, 201, 107, 0.25);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .option-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1.5px solid var(--gold-soft);
+      min-width: 170px;
+    }
+
+    .option-btn:hover {
+      background: rgba(245, 201, 107, 0.18);
+      border-color: var(--gold);
+    }
+
+    .option-btn.correct {
+      background: var(--ok);
+      border-color: #6ce0a9;
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: var(--red);
+      border-color: #ff8c94;
+      color: #fff;
+    }
+
+    #runaway-gabi {
+      position: relative;
+      z-index: 2;
+      transition: left 0.22s ease, top 0.22s ease, transform 0.15s ease;
+    }
+
+    .options-grid {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .feedback {
+      min-height: 24px;
+      font-size: 15px;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .love-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--gold-soft);
+      border-radius: 18px;
+      padding: 24px 20px;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .love-value {
+      font-size: 46px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--red);
+      height: 8px;
+      cursor: pointer;
+    }
+
+    .final-title {
+      font-size: clamp(25px, 5vw, 33px);
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <div class="snow" id="snow"></div>
+  <canvas id="confetti"></canvas>
+
+  <main class="card">
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Экран 1 -->
+    <section class="screen active visible" data-step="0">
+      <div class="badge">С Новым годом</div>
+      <h1>Привет, Леонид, пройди этот легкий тест</h1>
+      <p>Несколько быстрых вопросов про семью — без подвоха (ну почти).</p>
+      <button class="btn btn-primary" id="startBtn">продолжить</button>
+    </section>
+
+    <!-- Вопрос 1 -->
+    <section class="screen" data-step="1">
+      <div class="badge">Вопрос 1 из 3</div>
+      <h2>С кем было проще в детстве?</h2>
+      <div class="arena" id="arena-q1">
+        <button class="btn option-btn" id="platon-q1">Платон</button>
+        <button class="btn option-btn" id="runaway-gabi">Габи</button>
+      </div>
+      <div class="feedback" id="feedback-q1"></div>
+    </section>
+
+    <!-- Вопрос 2 -->
+    <section class="screen" data-step="2">
+      <div class="badge">Вопрос 2 из 3</div>
+      <h2>Какая фраза из твоего лексикона стала нашим семейным мемом?</h2>
+      <div class="options-grid" id="options-q2">
+        <button class="btn option-btn" data-value="a8">Это А8, детка</button>
+        <button class="btn option-btn" data-value="gora">На лысой горе - хорошие квартиры</button>
+      </div>
+      <div class="feedback" id="feedback-q2"></div>
+    </section>
+
+    <!-- Вопрос 3 -->
+    <section class="screen" data-step="3">
+      <div class="badge">Вопрос 3 из 3</div>
+      <h2>Кто из нас чаще просил деньги?</h2>
+      <div class="options-grid" id="options-q3">
+        <button class="btn option-btn" data-answer="Платон">Платон</button>
+        <button class="btn option-btn" data-answer="Габи">Габи</button>
+      </div>
+      <div class="feedback" id="feedback-q3"></div>
+    </section>
+
+    <!-- Шкала любви -->
+    <section class="screen" data-step="4">
+      <div class="badge">Финальный замер</div>
+      <h2>Насколько сильно отец любит своих детей?</h2>
+      <div class="love-box">
+        <div class="love-value" id="loveValue">100%</div>
+        <input type="range" id="loveSlider" min="0" max="100" value="100" />
+      </div>
+      <button class="btn btn-primary" id="finishBtn">Завершить тест</button>
+    </section>
+
+    <!-- Финал -->
+    <section class="screen" data-step="5">
+      <div class="badge">Тест пройден</div>
+      <h1 class="final-title">Спасибо за пройденный тест, Леонид Борисович!❤️</h1>
+      <p>С Новым годом! Пусть впереди будет ещё больше поводов посмеяться и собраться всем вместе.</p>
+      <button class="btn option-btn" id="restartBtn">Пройти ещё раз</button>
+    </section>
+  </main>
+
+  <script>
+    const screens = [...document.querySelectorAll(".screen")];
+    const progressBar = document.getElementById("progressBar");
+    let currentStep = 0;
+
+    function goToStep(step) {
+      const currentEl = screens[currentStep];
+      const nextEl = screens[step];
+      if (!nextEl || step === currentStep) return;
+
+      currentEl.classList.remove("visible");
+      setTimeout(() => {
+        currentEl.classList.remove("active");
+        nextEl.classList.add("active");
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            nextEl.classList.add("visible");
+          });
+        });
+        currentStep = step;
+        progressBar.style.width = `${(step / (screens.length - 1)) * 100}%`;
+        if (step === 5) launchConfetti();
+      }, 220);
+    }
+
+    // Старт
+    document.getElementById("startBtn").addEventListener("click", () => goToStep(1));
+
+    // Вопрос 1: Платон правильный, Габи убегает
+    const arena = document.getElementById("arena-q1");
+    const gabiBtn = document.getElementById("runaway-gabi");
+    const platonBtn = document.getElementById("platon-q1");
+    const feedbackQ1 = document.getElementById("feedback-q1");
+
+    function moveGabi() {
+      const pad = 12;
+      const maxX = Math.max(pad, arena.clientWidth - gabiBtn.offsetWidth - pad);
+      const maxY = Math.max(pad, arena.clientHeight - gabiBtn.offsetHeight - pad);
+
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+
+      gabiBtn.style.position = "absolute";
+      gabiBtn.style.left = `${x}px`;
+      gabiBtn.style.top = `${y}px`;
+      feedbackQ1.textContent = "Не так быстро — Габи не поймать!";
+    }
+
+    gabiBtn.addEventListener("mouseenter", moveGabi);
+    gabiBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      moveGabi();
+    });
+    gabiBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      moveGabi();
+    });
+
+    platonBtn.addEventListener("click", () => {
+      platonBtn.classList.add("correct");
+      feedbackQ1.textContent = "Засчитано! Правильный ответ — Платон.";
+      setTimeout(() => goToStep(2), 750);
+    });
+
+    // Вопрос 2: оба варианта принимаются как мемные
+    const feedbackQ2 = document.getElementById("feedback-q2");
+    document.querySelectorAll("#options-q2 .option-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btn.classList.add("correct");
+        feedbackQ2.textContent = "Классика жанра, принято!";
+        setTimeout(() => goToStep(3), 750);
+      });
+    });
+
+    // Вопрос 3: правильный — Габи
+    const feedbackQ3 = document.getElementById("feedback-q3");
+    document.querySelectorAll("#options-q3 .option-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const answer = btn.dataset.answer;
+        if (answer === "Габи") {
+          btn.classList.add("correct");
+          feedbackQ3.textContent = "Точно! Правильный ответ — Габи.";
+          setTimeout(() => goToStep(4), 750);
+        } else {
+          btn.classList.add("wrong");
+          feedbackQ3.textContent = "Мимо! Попробуй другой вариант.";
+        }
+      });
+    });
+
+    // Шкала 0–100%
+    const loveSlider = document.getElementById("loveSlider");
+    const loveValue = document.getElementById("loveValue");
+    loveSlider.addEventListener("input", () => {
+      loveValue.textContent = `${loveSlider.value}%`;
+    });
+
+    document.getElementById("finishBtn").addEventListener("click", () => goToStep(5));
+
+    // Рестарт
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      document.querySelectorAll(".option-btn").forEach((b) => b.classList.remove("correct", "wrong"));
+      feedbackQ1.textContent = "";
+      feedbackQ2.textContent = "";
+      feedbackQ3.textContent = "";
+      gabiBtn.style.position = "relative";
+      gabiBtn.style.left = "";
+      gabiBtn.style.top = "";
+      loveSlider.value = 100;
+      loveValue.textContent = "100%";
+      goToStep(0);
+    });
+
+    // Снег
+    const snow = document.getElementById("snow");
+    for (let i = 0; i < 36; i++) {
+      const flake = document.createElement("div");
+      flake.className = "flake";
+      flake.textContent = "❄";
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.fontSize = `${10 + Math.random() * 14}px`;
+      flake.style.opacity = `${0.35 + Math.random() * 0.65}`;
+      flake.style.animationDuration = `${6 + Math.random() * 9}s`;
+      flake.style.animationDelay = `${-Math.random() * 10}s`;
+      snow.appendChild(flake);
+    }
+
+    // Конфетти на финале
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#f5c96b", "#c9323b", "#ffffff", "#38b778"];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 6 + Math.random() * 7,
+        h: 10 + Math.random() * 10,
+        vy: 2.5 + Math.random() * 4.5,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vRot: -0.12 + Math.random() * 0.24,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 210) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
